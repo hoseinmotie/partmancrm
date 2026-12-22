@@ -1,0 +1,6 @@
+{
+  "name": "PartMan CRM V2.0",
+  "description": "سامانه مدیریت ارتباط با مشتریان و صف تماس روزانه فروشگاه پارت‌من — مرجع تخصصی قطعات ماشین‌های چینی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

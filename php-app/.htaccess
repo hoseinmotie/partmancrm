@@ -1,0 +1,35 @@
+# PartMan CRM V2.0 — Shared Hosting Root Protection & Routing (.htaccess)
+# Allows safe deployment even when DocumentRoot is public_html or a subdirectory.
+Options -Indexes -MultiViews
+
+# Block direct HTTP access to sensitive files
+<FilesMatch "(^\.env|\.sqlite|\.sqlite-wal|\.sqlite-shm|\.sql|\.log|\.md|composer\.json|package\.json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Preserve Authorization header on CGI/FastCGI/LiteSpeed
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Hard block private backend & data directories from direct web access
+    RewriteRule ^(app|config|database|scripts|storage|tests|docs)(/|$) - [F,L,NC]
+    RewriteRule "(^|/)\." - [F,L]
+
+    # Serve compiled frontend static assets from public/ transparently
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
+    RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+
+    # Route all other requests (API + SPA) to public/index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ public/index.php [L]
+</IfModule>
